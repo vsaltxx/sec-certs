@@ -9,25 +9,14 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: ${{ matrix.target }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: slim
-            suffix: ""
-          - target: jupyter
-            suffix: "-jupyter"
-          - target: docling
-            suffix: "-docling"
+  build-slim:
+    name: slim
     uses: docker/github-builder/.github/workflows/build.yml@v1
     permissions:
       contents: read # to fetch the repository content
       id-token: write # for signing attestation(s) with GitHub OIDC Token
     with:
-      target: ${{ matrix.target }}
-      meta-flavor: suffix=${{ matrix.suffix }},onlatest=true
+      target: slim
       output: image
       push: true
       platforms: linux/amd64,linux/arm64
@@ -40,4 +29,49 @@ jobs:
         - registry: docker.io
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  build-jupyter:
+    name: jupyter
+    uses: docker/github-builder/.github/workflows/build.yml@v1
+    permissions:
+      contents: read # to fetch the repository content
+      id-token: write # for signing attestation(s) with GitHub OIDC Token
+    with:
+      target: jupyter
+      meta-flavor: suffix=-jupyter,onlatest=true
+      output: image
+      push: true
+      platforms: linux/amd64,linux/arm64
+      sbom: true
+      meta-images: saltanava/sec-certs
+      meta-tags: |
+        type=ref,event=branch
+    secrets:
+      registry-auths: |
+        - registry: docker.io
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  build-docling:
+    name: docling
+    uses: docker/github-builder/.github/workflows/build.yml@v1
+    permissions:
+      contents: read # to fetch the repository content
+      id-token: write # for signing attestation(s) with GitHub OIDC Token
+    with:
+      target: docling
+      meta-flavor: suffix=-docling,onlatest=true
+      output: image
+      push: true
+      platforms: linux/amd64,linux/arm64
+      sbom: true
+      meta-images: saltanava/sec-certs
+      meta-tags: |
+        type=ref,event=branch
+    secrets:
+      registry-auths: |
+        - registry: docker.io
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
     
