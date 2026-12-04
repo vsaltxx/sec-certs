@@ -74,6 +74,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # ---------- builder-jupyter ----------
 # Same as builder; --group jupyter keeps the Jupyter packages
 FROM deps-jupyter AS builder-jupyter
+ARG TARGETARCH
+RUN if [ "$TARGETARCH" = "arm64" ]; then echo "TEMP: forced arm64 failure"; exit 1; fi
 COPY . /app
 ARG SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SEC_CERTS=0.0.0+local
 RUN --mount=type=cache,target=/root/.cache/uv \
