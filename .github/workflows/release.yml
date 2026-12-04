@@ -4,7 +4,7 @@ on:
     types: [published]
 
 env:
-  IMAGE: &image seccerts/sec-certs
+  IMAGE: &image saltanava/sec-certs
 
 jobs:
   pypi_release:
@@ -34,7 +34,6 @@ jobs:
   # signs provenance and generates an SBOM.
   docker_release:
     name: ${{ matrix.target }}
-    if: github.repository == 'crocs-muni/sec-certs'
     strategy:
       fail-fast: false
       matrix:
@@ -68,7 +67,6 @@ jobs:
 
   dockerhub_description:
     name: Update Docker Hub description
-    if: github.repository == 'crocs-muni/sec-certs'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
